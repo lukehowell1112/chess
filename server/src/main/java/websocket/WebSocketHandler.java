@@ -73,6 +73,25 @@ public class WebSocketHandler {
             throw new BadRequestException("Error: illegal move");
         }
 
+        ChessGame.TeamColor opponentColor = gameData.game().getTeamTurn();
+        String opponentName;
+        if (opponentColor == ChessGame.TeamColor.WHITE) {
+            opponentName = gameData.whiteUsername();
+        } else {
+            opponentName = gameData.blackUsername();
+        }
+
+        String finalMessage = null;
+        if (gameData.game().isInCheckmate(opponentColor)) {
+            gameData.game().setGameOver(true);
+            finalMessage = "The game is over. " + authData.username() + " wins!";
+        } else if (gameData.game().isInStalemate(opponentColor)) {
+            gameData.game().setGameOver(true);
+            finalMessage = "The game is over. It's a draw!";
+        } else if (gameData.game().isInCheck(opponentColor)) {
+            finalMessage = opponentName + " is in check!";
+        }
+
         gameService.saveGame(gameData);
         connectionManager.messageAll(gameData.gameID(), ServerMessage.loadGame(gameData.game()));
 
@@ -82,6 +101,10 @@ public class WebSocketHandler {
                 " to " +
                 convertPosition(command.getMove().getEndPosition());
         connectionManager.messageAllButOne(gameData.gameID(), session, ServerMessage.notification(message));
+
+        if (finalMessage != null) {
+            connectionManager.messageAll(gameData.gameID(), ServerMessage.notification(finalMessage));
+        }
     }
 
     private String convertPosition(ChessPosition position) {
