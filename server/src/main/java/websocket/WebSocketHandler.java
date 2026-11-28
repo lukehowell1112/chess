@@ -107,6 +107,23 @@ public class WebSocketHandler {
         }
     }
 
+    public void resign(UserGameCommand command, Session session) throws UnauthorizedException, DataAccessException, BadRequestException {
+        AuthData authData = userService.checkAuth(command.getAuthToken());
+        GameData gameData = gameService.checkGame(command.getGameID());
+
+        if (!authData.username().equals(gameData.whiteUsername()) && !authData.username().equals(gameData.blackUsername())) {
+            throw new BadRequestException("Error: only active players can resign");
+        }
+
+        if (gameData.game().isGameOver()) {
+            throw new BadRequestException("Error: the game is already over");
+        }
+
+        gameData.game().setGameOver(true);
+        gameService.saveGame(gameData);
+        connectionManager.messageAll(gameData.gameID(), ServerMessage.notification(authData.username() + " has resigned."));
+    }
+
     private String convertPosition(ChessPosition position) {
         char letter = (char) ('a' + (position.getColumn() - 1));
         String row = String.valueOf(position.getRow());
