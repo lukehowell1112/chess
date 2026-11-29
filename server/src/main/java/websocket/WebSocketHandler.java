@@ -124,6 +124,22 @@ public class WebSocketHandler {
         connectionManager.messageAll(gameData.gameID(), ServerMessage.notification(authData.username() + " has resigned."));
     }
 
+    public void leave(UserGameCommand command, Session session) throws UnauthorizedException, DataAccessException, BadRequestException {
+        AuthData authData = userService.checkAuth(command.getAuthToken());
+        GameData gameData = gameService.checkGame(command.getGameID());
+
+        if (authData.username().equals(gameData.whiteUsername())) {
+            GameData newGameData = new GameData(gameData.gameID(), null, gameData.blackUsername(), gameData.gameName(), gameData.game());
+            gameService.saveGame(newGameData);
+        } else if (authData.username().equals(gameData.blackUsername())) {
+            GameData newGameData = new GameData(gameData.gameID(), gameData.whiteUsername(), null, gameData.gameName(), gameData.game());
+            gameService.saveGame(newGameData);
+        }
+
+        connectionManager.remove(gameData.gameID(), session);
+        connectionManager.messageAllButOne(gameData.gameID(), session, ServerMessage.notification(authData.username() + " has left the game."));
+    }
+
     private String convertPosition(ChessPosition position) {
         char letter = (char) ('a' + (position.getColumn() - 1));
         String row = String.valueOf(position.getRow());

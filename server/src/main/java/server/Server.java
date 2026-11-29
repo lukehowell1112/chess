@@ -89,6 +89,8 @@ public class Server {
                     switch (command.getCommandType()) {
                         case CONNECT -> handler.connect(command, ctx.session);
                         case MAKE_MOVE -> handler.move(new Gson().fromJson(ctx.message(), MakeMoveCommand.class), ctx.session);
+                        case RESIGN -> handler.resign(new Gson().fromJson(ctx.message(), UserGameCommand.class), ctx.session);
+                        case LEAVE -> handler.leave(new Gson().fromJson(ctx.message(), UserGameCommand.class), ctx.session);
                     }
                 } catch (Exception e) {
                     manager.messageOne(ctx.session, ServerMessage.error(e.getMessage()));
