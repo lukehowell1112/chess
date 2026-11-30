@@ -7,7 +7,7 @@ import chess.ChessPosition;
 
 public class BoardDrawing {
 
-    private String whiteChar(ChessPiece.PieceType type) {
+    private static String whiteChar(ChessPiece.PieceType type) {
         return switch (type) {
             case ROOK -> EscapeSequences.WHITE_ROOK;
             case BISHOP -> EscapeSequences.WHITE_BISHOP;
@@ -18,7 +18,7 @@ public class BoardDrawing {
         };
     }
 
-    private String blackChar(ChessPiece.PieceType type) {
+    private static String blackChar(ChessPiece.PieceType type) {
         return switch (type) {
             case ROOK -> EscapeSequences.BLACK_ROOK;
             case BISHOP -> EscapeSequences.BLACK_BISHOP;
@@ -29,7 +29,7 @@ public class BoardDrawing {
         };
     }
 
-    private String decidePiece(ChessPiece piece) {
+    private static String decidePiece(ChessPiece piece) {
         if (piece == null) {
             return EscapeSequences.EMPTY;
         }
@@ -42,7 +42,7 @@ public class BoardDrawing {
         return pieceColor + blackChar(piece.getPieceType()) + EscapeSequences.RESET_TEXT_COLOR;
     }
 
-    private String buildSquare(int row, int col, ChessPiece piece) {
+    private static String buildSquare(int row, int col, ChessPiece piece) {
         String background;
         if ((row + col) % 2 == 0) {
             background = EscapeSequences.SET_BG_COLOR_DARK_GREY;
@@ -52,7 +52,7 @@ public class BoardDrawing {
         return background + decidePiece(piece) + EscapeSequences.RESET_BG_COLOR;
     }
 
-    private String buildRow(int row, ChessBoard board, boolean whiteView) {
+    private static String buildRow(int row, ChessBoard board, boolean whiteView) {
         StringBuilder line = new StringBuilder();
         line.append(" ").append(row).append(" ");
         for (int col = 1; col <= 8; col++) {
@@ -65,14 +65,14 @@ public class BoardDrawing {
         return line.toString();
     }
 
-    private String border(boolean whiteView) {
+    private static String border(boolean whiteView) {
         if (whiteView) {
             return "    a  b  c  d  e  f  g  h\n";
         }
         return "    h  g  f  e  d  c  b  a\n";
     }
 
-    public String drawBoard(ChessBoard board, boolean whiteView) {
+    public static String drawBoard(ChessBoard board, boolean whiteView) {
         StringBuilder text = new StringBuilder();
         text.append(border(whiteView));
         for (int i = 1; i <= 8; i++) {
