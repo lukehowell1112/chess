@@ -20,7 +20,7 @@ public class PreLogin implements InputHandler {
     public ResultType eval(String input) {
         String[] words = input.trim().split("\\s+");
         if (words.length == 0) {
-            return new ResultType("Type help to see commands", false, false);
+            return new ResultType("Type help to see commands");
         }
         String command = words[0].toLowerCase();
 
@@ -30,41 +30,41 @@ public class PreLogin implements InputHandler {
                     login <username> <password> - to log in with an existing account
                     quit - to quit the program
                     help - to list all commands""";
-            return new ResultType(menu, false, false);
+            return new ResultType(menu);
         } else if (command.equals("quit")) {
             if (words.length != 1) {
-                return new ResultType("Usage: quit", false, false);
+                return new ResultType("Usage: quit");
             }
-            return new ResultType("Goodbye!", false, true);
+            return new ResultType("Goodbye!", Destination.QUIT);
         } else if (command.equals("register")) {
             if (words.length != 4) {
-                return new ResultType("Usage: register <username> <password> <email>", false, false);
+                return new ResultType("Usage: register <username> <password> <email>");
             }
             try {
                 AuthData authData = facade.register(words[1], words[2], words[3]);
                 authToken = authData.authToken();
-                return new ResultType("Registered and logged in as " + words[1], true, false);
+                return new ResultType("Registered and logged in as " + words[1], Destination.POSTLOGIN);
             } catch (ResponseException e) {
                 if (e.getStatusCode() == 403) {
-                    return new ResultType("Could not register: username is taken, please try again", false, false);
+                    return new ResultType("Could not register: username is taken, please try again");
                 }
-                return new ResultType("Could not register: " + e.getMessage(), false, false);
+                return new ResultType("Could not register: " + e.getMessage());
             }
         } else if (command.equals("login")) {
             if (words.length != 3) {
-                return new ResultType("Usage: login <username> <password>", false, false);
+                return new ResultType("Usage: login <username> <password>");
             }
             try {
                 AuthData authData = facade.login(words[1], words[2]);
                 authToken = authData.authToken();
-                return new ResultType("Logged in as " + words[1], true, false);
+                return new ResultType("Logged in as " + words[1], Destination.POSTLOGIN);
             } catch (ResponseException e) {
                 if (e.getStatusCode() == 401) {
-                    return new ResultType("Could not log in: username or password is incorrect, please try again", false, false);
+                    return new ResultType("Could not log in: username or password is incorrect, please try again");
                 }
-                return new ResultType("Could not log in: " + e.getMessage(), false, false);
+                return new ResultType("Could not log in: " + e.getMessage());
             }
         }
-        return new ResultType("Unknown command, type 'help'", false, false);
+        return new ResultType("Unknown command, type 'help'");
     }
 }

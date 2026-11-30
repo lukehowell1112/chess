@@ -23,15 +23,14 @@ public class REPL {
             line = scanner.nextLine();
             ResultType result = current.eval(line);
             System.out.println(result.reply());
-            if (result.switchClient()) {swapClient(result);}
+            if (result.destination() != Destination.CURRENT_SCREEN) {swapClient(result);}
         }
     }
 
-    private void swapClient(ResultType reply) {
-        if (current == preLoginClient) {
-            current = new PostLogin(facade, preLoginClient.getAuthToken());
-        } else {
-            current = preLoginClient;
+    private void swapClient(ResultType result) {
+        switch (result.destination()) {
+            case PRELOGIN -> current = preLoginClient;
+            case POSTLOGIN -> current = new PostLogin(facade, preLoginClient.getAuthToken());
         }
     }
 }
