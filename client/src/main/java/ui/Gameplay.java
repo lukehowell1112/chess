@@ -32,6 +32,7 @@ public class Gameplay implements InputHandler, ServerMessageHandler {
         switch (message.getServerMessageType()) {
             case LOAD_GAME -> {
                 this.game = message.getGame();
+                System.out.println();
                 System.out.println(BoardDrawing.drawBoard(game.getBoard(), whiteView));
             }
             case NOTIFICATION -> System.out.println(message.getMessage());

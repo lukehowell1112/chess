@@ -1,5 +1,6 @@
 package ui;
 
+import client.ResponseException;
 import client.ServerFacade;
 
 import java.util.Scanner;
@@ -7,6 +8,7 @@ import java.util.Scanner;
 public class REPL {
     private final ServerFacade facade;
     private PreLogin preLoginClient;
+    private PostLogin postLoginClient;
     private InputHandler current;
 
     public REPL(ServerFacade facade) {
@@ -30,7 +32,22 @@ public class REPL {
     private void swapClient(ResultType result) {
         switch (result.destination()) {
             case PRELOGIN -> current = preLoginClient;
-            case POSTLOGIN -> current = new PostLogin(facade, preLoginClient.getAuthToken());
+            case POSTLOGIN -> {
+                if (current == preLoginClient) {
+                    postLoginClient = new PostLogin(facade, preLoginClient.getAuthToken());
+                }
+                current = postLoginClient;
+            }
+            case GAMEPLAY -> {
+                try {
+                    current = new Gameplay(preLoginClient.getAuthToken(),
+                            postLoginClient.getGameID(),
+                            postLoginClient.isWhiteView(),
+                            facade.getServerUrl());
+                } catch (ResponseException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
         }
     }
 }

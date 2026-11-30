@@ -21,6 +21,10 @@ public class ServerFacade {
         serverUrl = "http://localhost:" + port;
     }
 
+    public String getServerUrl() {
+        return serverUrl;
+    }
+
     private HttpRequest.BodyPublisher buildBody(Object body) {
         if (body == null) {
             return HttpRequest.BodyPublishers.noBody();
