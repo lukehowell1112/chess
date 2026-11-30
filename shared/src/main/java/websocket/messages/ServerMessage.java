@@ -29,6 +29,9 @@ public class ServerMessage {
     public ServerMessageType getServerMessageType() {
         return this.serverMessageType;
     }
+    public ChessGame getGame() {return this.game;}
+    public String getMessage() {return this.message;}
+    public String getErrorMessage() {return this.errorMessage;}
 
     public static ServerMessage loadGame(ChessGame game) {
         ServerMessage serverMessage = new ServerMessage(ServerMessageType.LOAD_GAME);

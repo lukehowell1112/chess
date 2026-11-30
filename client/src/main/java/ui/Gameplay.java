@@ -29,6 +29,10 @@ public class Gameplay implements InputHandler, ServerMessageHandler {
 
     @Override
     public void notify(ServerMessage message) {
-
+        switch (message.getServerMessageType()) {
+            case LOAD_GAME -> {}
+            case NOTIFICATION -> System.out.println(message.getMessage());
+            case ERROR -> System.out.println(message.getErrorMessage());
+        }
     }
 }
