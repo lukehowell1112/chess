@@ -81,7 +81,7 @@ public class Server {
         ConnectionManager manager = new ConnectionManager();
         WebSocketHandler handler = new WebSocketHandler(userService, gameService, manager);
         javalin.ws("/ws", ws -> {
-            ws.onConnect(ctx -> {});
+            ws.onConnect(ctx -> ctx.enableAutomaticPings());
             ws.onMessage(ctx -> {
                 String clientText = ctx.message();
                 UserGameCommand command = new Gson().fromJson(clientText, UserGameCommand.class);

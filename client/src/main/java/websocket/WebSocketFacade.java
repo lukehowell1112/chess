@@ -45,7 +45,7 @@ public class WebSocketFacade extends Endpoint {
     private void sendCommand(UserGameCommand command) throws ResponseException {
         try {
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
-        } catch (IOException ex) {
+        } catch (IOException | IllegalStateException ex) {
             throw new ResponseException(500, ex.getMessage());
         }
     }
