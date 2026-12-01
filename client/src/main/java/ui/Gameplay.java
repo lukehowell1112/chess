@@ -1,6 +1,9 @@
 package ui;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import client.ResponseException;
 import websocket.ServerMessageHandler;
 import websocket.WebSocketFacade;
@@ -20,6 +23,28 @@ public class Gameplay implements InputHandler, ServerMessageHandler {
         this.whiteView = whiteView;
         this.webSocket = new WebSocketFacade(url, this);
         webSocket.connect(authToken, gameID);
+    }
+
+    private static ChessPosition toPosition(String square) {
+        if (square.length() != 2) {
+            return null;
+        }
+        int col = square.charAt(0) - 'a' + 1;
+        int row = square.charAt(1) - '0';
+        if (row < 1 || row > 8 || col < 1 || col > 8) {
+            return null;
+        }
+        return new ChessPosition(row, col);
+    }
+
+    private static ChessPiece.PieceType toPromotion(String piece) {
+        return switch (piece.toLowerCase()) {
+            case "queen" -> ChessPiece.PieceType.QUEEN;
+            case "rook" -> ChessPiece.PieceType.ROOK;
+            case "bishop" -> ChessPiece.PieceType.BISHOP;
+            case "knight" -> ChessPiece.PieceType.KNIGHT;
+            default -> null;
+        };
     }
 
     @Override
@@ -42,9 +67,41 @@ public class Gameplay implements InputHandler, ServerMessageHandler {
         } else if (command.equals("redraw")) {
             return new ResultType(BoardDrawing.drawBoard(game.getBoard(), whiteView));
         } else if (command.equals("leave")) {
-            
+            if (words.length != 1) {
+                return new ResultType("Usage: leave");
+            }
+            try {
+                webSocket.leave(authToken, gameID);
+                return new ResultType("You left the game", Destination.POSTLOGIN);
+            } catch (ResponseException e) {
+                return new ResultType("Error: " + e.getMessage());
+            }
         } else if (command.equals("move")) {
+            if (words.length != 3 && words.length != 4) {
+                return new ResultType("Usage: move <from> <to> [promotion]");
+            }
 
+            ChessPosition start = toPosition(words[1].toLowerCase());
+            ChessPosition end = toPosition(words[2].toLowerCase());
+            if (start == null || end == null) {
+                return new ResultType("Invalid square input. Example: move e7 e8 queen");
+            }
+
+            ChessPiece.PieceType promotion = null;
+            if (words.length == 4) {
+                promotion = toPromotion(words[3]);
+                if (promotion == null) {
+                    return new ResultType("Invalid promotion piece. Valid pieces: queen, rook, bishop, knight");
+                }
+            }
+
+            ChessMove move = new ChessMove(start, end, promotion);
+            try {
+                webSocket.move(authToken, gameID, move);
+                return new ResultType("");
+            } catch (ResponseException e) {
+                return new ResultType("Error: " + e.getMessage());
+            }
         } else if (command.equals("resign")) {
 
         } else if (command.equals("highlight")) {
