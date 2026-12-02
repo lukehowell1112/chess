@@ -1,6 +1,5 @@
 package ui;
 
-import chess.ChessBoard;
 import client.GameSummary;
 import client.ResponseException;
 import client.ServerFacade;
@@ -12,7 +11,6 @@ public class PostLogin implements InputHandler {
     private final ServerFacade facade;
     private final String authToken;
     private List<GameSummary> games = new ArrayList<>();
-    private final BoardDrawing drawing = new BoardDrawing();
     private int gameID;
     private boolean whiteView;
 
@@ -75,9 +73,9 @@ public class PostLogin implements InputHandler {
             return new ResultType("Pick a game number from the list");
         }
         GameSummary game = games.get(gameNumber - 1);
-        ChessBoard board = new ChessBoard();
-        board.resetBoard();
-        return new ResultType("Observing: " + game.gameName() + "\n" + drawing.drawBoard(board, true));
+        gameID = game.gameID();
+        whiteView = true;
+        return new ResultType("Observing: " + game.gameName(), Destination.GAMEPLAY);
     }
 
     @Override
