@@ -3,6 +3,7 @@ package websocket;
 import chess.ChessGame;
 import chess.ChessPosition;
 import chess.InvalidMoveException;
+import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import model.AuthData;
 import model.GameData;
@@ -28,7 +29,22 @@ public class WebSocketHandler {
         this.connectionManager = connectionManager;
     }
 
-    public void connect(UserGameCommand command, Session session) throws UnauthorizedException, DataAccessException, BadRequestException, IOException {
+    public void handleMessage(String message, Session session) throws IOException {
+        try {
+            UserGameCommand command = new Gson().fromJson(message, UserGameCommand.class);
+            switch (command.getCommandType()) {
+                case CONNECT -> connect(command, session);
+                case MAKE_MOVE -> move(new Gson().fromJson(message, MakeMoveCommand.class), session);
+                case RESIGN -> resign(command, session);
+                case LEAVE -> leave(command, session);
+            }
+        } catch (Exception e) {
+            connectionManager.messageOne(session, ServerMessage.error(e.getMessage()));
+        }
+    }
+
+    public void connect(UserGameCommand command, Session session)
+            throws UnauthorizedException, DataAccessException, BadRequestException, IOException {
         AuthData authData = userService.checkAuth(command.getAuthToken());
         GameData gameData = gameService.checkGame(command.getGameID());
         connectionManager.add(command.getGameID(), session);

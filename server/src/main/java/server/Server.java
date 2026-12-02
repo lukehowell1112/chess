@@ -82,21 +82,7 @@ public class Server {
         WebSocketHandler handler = new WebSocketHandler(userService, gameService, manager);
         javalin.ws("/ws", ws -> {
             ws.onConnect(ctx -> ctx.enableAutomaticPings());
-            ws.onMessage(ctx -> {
-                String clientText = ctx.message();
-                UserGameCommand command = new Gson().fromJson(clientText, UserGameCommand.class);
-                try {
-                    switch (command.getCommandType()) {
-                        case CONNECT -> handler.connect(command, ctx.session);
-                        case MAKE_MOVE -> handler.move(new Gson().fromJson(ctx.message(), MakeMoveCommand.class), ctx.session);
-                        case RESIGN -> handler.resign(new Gson().fromJson(ctx.message(), UserGameCommand.class), ctx.session);
-                        case LEAVE -> handler.leave(new Gson().fromJson(ctx.message(), UserGameCommand.class), ctx.session);
-                    }
-                } catch (Exception e) {
-                    manager.messageOne(ctx.session, ServerMessage.error(e.getMessage()));
-                }
-
-            });
+            ws.onMessage(ctx -> handler.handleMessage(ctx.message(), ctx.session));
             ws.onClose(ctx -> {});
         });
 
