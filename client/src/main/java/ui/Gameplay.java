@@ -9,6 +9,10 @@ import websocket.ServerMessageHandler;
 import websocket.WebSocketFacade;
 import websocket.messages.ServerMessage;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
 public class Gameplay implements InputHandler, ServerMessageHandler {
 
     private final WebSocketFacade webSocket;
@@ -16,6 +20,7 @@ public class Gameplay implements InputHandler, ServerMessageHandler {
     private final String authToken;
     private final int gameID;
     private final boolean whiteView;
+    private boolean confirmResign = false;
 
     public Gameplay(String authToken, int gameID, boolean whiteView, String url) throws ResponseException {
         this.authToken = authToken;
@@ -49,6 +54,18 @@ public class Gameplay implements InputHandler, ServerMessageHandler {
 
     @Override
     public ResultType eval(String input) {
+        if (confirmResign) {
+            confirmResign = false;
+            if ("yes".equalsIgnoreCase(input.trim())) {
+                try {
+                    webSocket.resign(authToken, gameID);
+                    return new ResultType("");
+                } catch (ResponseException e) {
+                    return new ResultType("Error: " + e.getMessage());
+                }
+            }
+            return new ResultType("Resignation was canceled.");
+        }
         String[] words = input.trim().split("\\s+");
         if (words.length == 0) {
             return new ResultType("Type help to see commands");
@@ -103,10 +120,36 @@ public class Gameplay implements InputHandler, ServerMessageHandler {
                 return new ResultType("Error: " + e.getMessage());
             }
         } else if (command.equals("resign")) {
+            if (words.length != 1) {
+                return new ResultType("Usage: resign");
+            }
+            confirmResign = true;
+            return new ResultType("Are you sure you want to resign? Type yes or no.");
 
         } else if (command.equals("highlight")) {
+            if (words.length != 2) {
+                return new ResultType("Usage: highlight <square>");
+            }
+            ChessPosition position = toPosition(words[1].toLowerCase());
+            if (position == null) {
+                return new ResultType("Invalid square");
+            }
 
+            if (game.getBoard().getPiece(position) == null) {
+                return new ResultType("There is no piece at that square");
+            }
+
+            Collection<ChessMove> possibleMoves = game.validMoves(position);
+            Set<ChessPosition> positions = new HashSet<>();
+            positions.add(position);
+
+            for (ChessMove move : possibleMoves) {
+                positions.add(move.getEndPosition());
+            }
+
+            return new ResultType(BoardDrawing.drawBoard(game.getBoard(), whiteView, positions));
         }
+
         return new ResultType("Unknown command, type 'help'");
     }
 

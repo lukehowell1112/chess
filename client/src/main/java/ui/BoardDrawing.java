@@ -5,6 +5,8 @@ import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
 
+import java.util.Set;
+
 public class BoardDrawing {
 
     private static String whiteChar(ChessPiece.PieceType type) {
@@ -38,27 +40,31 @@ public class BoardDrawing {
             pieceColor = EscapeSequences.SET_TEXT_COLOR_RED;
             return pieceColor + whiteChar(piece.getPieceType()) + EscapeSequences.RESET_TEXT_COLOR;
         }
-        pieceColor = EscapeSequences.SET_TEXT_COLOR_GREEN;
+        pieceColor = EscapeSequences.SET_TEXT_COLOR_BLUE;
         return pieceColor + blackChar(piece.getPieceType()) + EscapeSequences.RESET_TEXT_COLOR;
     }
 
-    private static String buildSquare(int row, int col, ChessPiece piece) {
+    private static String buildSquare(int row, int col, ChessPiece piece, boolean highlighted) {
         String background;
         if ((row + col) % 2 == 0) {
             background = EscapeSequences.SET_BG_COLOR_DARK_GREY;
         } else {
             background = EscapeSequences.SET_BG_COLOR_LIGHT_GREY;
         }
+        if (highlighted) {
+            background = EscapeSequences.SET_BG_COLOR_GREEN;
+        }
         return background + decidePiece(piece) + EscapeSequences.RESET_BG_COLOR;
     }
 
-    private static String buildRow(int row, ChessBoard board, boolean whiteView) {
+    private static String buildRow(int row, ChessBoard board, boolean whiteView, Set<ChessPosition> highlights) {
         StringBuilder line = new StringBuilder();
         line.append(" ").append(row).append(" ");
         for (int col = 1; col <= 8; col++) {
             int actualCol = whiteView ? col : 9 - col;
-            ChessPiece piece = board.getPiece(new ChessPosition(row, actualCol));
-            line.append(buildSquare(row, actualCol, piece));
+            ChessPosition position = new ChessPosition(row, actualCol);
+            ChessPiece piece = board.getPiece(position);
+            line.append(buildSquare(row, actualCol, piece, highlights.contains(position)));
         }
         line.append(" ").append(row).append(" ");
         line.append("\n");
@@ -72,14 +78,18 @@ public class BoardDrawing {
         return "    h  g  f  e  d  c  b  a\n";
     }
 
-    public static String drawBoard(ChessBoard board, boolean whiteView) {
+    public static String drawBoard(ChessBoard board, boolean whiteView, Set<ChessPosition> highlights) {
         StringBuilder text = new StringBuilder();
         text.append(border(whiteView));
         for (int i = 1; i <= 8; i++) {
             int row = whiteView ? 9 - i : i;
-            text.append(buildRow(row, board, whiteView));
+            text.append(buildRow(row, board, whiteView, highlights));
         }
         text.append(border(whiteView));
         return text.toString();
+    }
+
+    public static String drawBoard(ChessBoard board, boolean whiteView) {
+        return drawBoard(board, whiteView, Set.of());
     }
 }
