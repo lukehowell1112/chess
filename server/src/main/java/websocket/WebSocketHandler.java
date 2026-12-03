@@ -99,7 +99,7 @@ public class WebSocketHandler {
         String finalMessage = null;
         if (gameData.game().isInCheckmate(opponentColor)) {
             gameData.game().setGameOver(true);
-            finalMessage = "The game is over. " + authData.username() + " wins!";
+            finalMessage = opponentName + " is in checkmate. The game is over and " + authData.username() + " wins!";
         } else if (gameData.game().isInStalemate(opponentColor)) {
             gameData.game().setGameOver(true);
             finalMessage = "The game is over. It's a draw!";
